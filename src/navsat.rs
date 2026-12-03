@@ -8,7 +8,7 @@ use edgefirst_schemas::{
     cdr::CdrError,
     sensor_msgs::{nav_sat_fix, nav_sat_status, NavSatFix, NavSatStatus},
 };
-use gpsd_proto::{GpsdError, Gst, ResponseData, Tpv};
+use gpsd_proto::{GpsdError, Gst, Mode, ResponseData, Tpv};
 use std::{
     collections::VecDeque,
     io::{self, Read},
@@ -57,11 +57,15 @@ pub fn create_navsat_fix_from_tpv(
     tpv: &Tpv,
     stamp: builtin_interfaces::Time,
 ) -> Result<NavSatFix<Vec<u8>>, CdrError> {
+    let status = match tpv.mode {
+        Mode::Fix2d | Mode::Fix3d => nav_sat_status::STATUS_FIX,
+        Mode::NoFix => nav_sat_status::STATUS_NO_FIX,
+    };
     NavSatFix::builder()
         .stamp(stamp)
         .frame_id("")
         .status(NavSatStatus {
-            status: nav_sat_status::STATUS_FIX,
+            status,
             service: nav_sat_status::SERVICE_GPS as u16,
         })
         .latitude(tpv.lat.unwrap_or(0.0))
