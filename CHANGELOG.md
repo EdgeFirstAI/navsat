@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated dependencies, including `edgefirst-schemas` 4.2.0. The published NavSatFix messages are unchanged.
+
+### Fixed
+
+- Zenoh is updated to 1.10.2, which fixes a deadlock in Zenoh 1.10.0 and 1.10.1 that could leave the service running but unresponsive after start.
+- The Zenoh integration test reads messages through the `edgefirst-schemas` 4.x Python API.
+
 ## [1.9.0] - 2026-09-25
 
 Minor release for EDGEAI-1943, the NavSat part of the middleware timestamp contract (EDGEAI-1937). No wire-format or configuration changes from 1.8.1; only the Zenoh sample timestamp value changes.

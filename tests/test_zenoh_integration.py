@@ -70,7 +70,7 @@ class NavSatCollector:
     def callback(self, sample):
         """Zenoh subscriber callback."""
         try:
-            nav_fix = NavSatFix.deserialize(sample.payload.to_bytes())
+            nav_fix = NavSatFix.from_cdr(sample.payload.to_bytes())
             self.messages.append(nav_fix)
         except Exception as e:
             self.errors.append(str(e))
@@ -237,12 +237,11 @@ class TestZenohIntegration:
             assert success, "Failed to collect messages for timestamp check"
             
             for msg in collector.messages:
-                # Check header exists
-                assert hasattr(msg, 'header'), "Message missing header"
-                assert hasattr(msg.header, 'stamp'), "Header missing timestamp"
+                # Check timestamp exists
+                assert hasattr(msg, 'stamp'), "Message missing timestamp"
                 
                 # Check timestamp has non-zero value
-                stamp = msg.header.stamp
+                stamp = msg.stamp
                 total_time = stamp.sec + stamp.nanosec / 1e9
                 assert total_time > 0, (
                     f"Invalid timestamp: {stamp.sec}s {stamp.nanosec}ns"
