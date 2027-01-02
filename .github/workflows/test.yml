@@ -146,6 +146,7 @@ jobs:
           # Copy instrumented test binaries to target/tests for artifact upload
           # Only copy binaries that are actual test runners
           mkdir -p target/tests
+          set -o pipefail
           cargo test --workspace --no-run --message-format=json | jq -r 'select(.executable != null and .profile.test) | .executable' | \
             while read bin; do
               # Skip library files and build artifacts
@@ -161,6 +162,11 @@ jobs:
                 echo "  ✗ Skipped non-test binary: $(basename "$bin")"
               fi
             done
+
+          if [ -z "$(ls -A target/tests)" ]; then
+            echo "ERROR: No test binaries were copied to target/tests"
+            exit 1
+          fi
 
           echo ""
           echo "Instrumented test binaries ready for hardware testing:"
